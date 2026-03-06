@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 - 인증 및 고객사 관리</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'sans-serif'] },
+    }
+  }
+}
+</script>
+<style>
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .tab-btn.active { background-color: rgb(79 70 229); color: white; }
+</style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 antialiased">
+
+<!-- Screen Tabs -->
+<div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-2">
+  <span class="text-sm font-semibold text-gray-500 mr-4">01 화면 목업</span>
+  <button onclick="showScreen('login')" class="tab-btn active px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">로그인</button>
+  <button onclick="showScreen('customers')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">고객사 목록</button>
+  <button onclick="showScreen('customer-detail')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">고객사 상세</button>
+  <button onclick="showScreen('customer-form')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">고객사 등록</button>
+  <button onclick="showScreen('contacts')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">담당자 관리</button>
+</div>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="screen-login" class="screen active pt-16">
+  <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-slate-50">
+    <div class="w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-10">
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center justify-center w-14 h-14 bg-indigo-600 rounded-xl mb-5">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </div>
+          <h1 class="text-2xl font-bold text-gray-900">Cloud MSP Portal</h1>
+          <p class="text-sm text-gray-500 mt-2">AWS Managed Service Provider 고객 포털</p>
+        </div>
+
+        <button class="w-full flex items-center justify-center gap-3 px-6 py-3.5 bg-white border-2 border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Google로 로그인
+        </button>
+
+        <div class="mt-8 pt-6 border-t border-gray-100">
+          <p class="text-xs text-center text-gray-400">사전 등록된 계정만 로그인할 수 있습니다.</p>
+          <p class="text-xs text-center text-gray-400 mt-1">문의: support@msp-platform.com</p>
+        </div>
+      </div>
+
+      <div class="text-center mt-6">
+        <a href="#" class="text-xs text-gray-400 hover:text-indigo-600 transition">관리자 로그인 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CUSTOMER LIST ==================== -->
+<div id="screen-customers" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0">
+      <div class="p-5">
+        <div class="flex items-center gap-2.5 mb-8">
+          <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </div>
+          <span class="font-bold text-sm">MSP Portal</span>
+        </div>
+        <nav class="space-y-1">
+          <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            고객사 관리
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            담당자 관리
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            계약 관리
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            빌링
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Support Case
+          </a>
+        </nav>
+      </div>
+      <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-xs font-bold text-indigo-700">김</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold text-gray-700 truncate">김관리자</p>
+            <p class="text-xs text-gray-400 truncate">ADMIN</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-xl font-bold">고객사 관리</h1>
+          <p class="text-sm text-gray-500 mt-0.5">등록된 고객사를 조회하고 관리합니다.</p>
+        </div>
+        <button class="px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          고객사 등록
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex items-center gap-3">
+        <div class="relative flex-1 max-w-sm">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="고객사명, 사업자등록번호 검색" class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+        </div>
+        <select class="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+          <option>전체 상태</option>
+          <option>ACTIVE</option>
+          <option>INACTIVE</option>
+          <option>SUSPENDED</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">고객사명</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">사업자등록번호</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">대표 이메일</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">연락처</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">상태</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">등록일</th>
+              <th class="px-5 py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr class="hover:bg-gray-50 transition cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">ABC주식회사</td>
+              <td class="px-5 py-4 text-sm text-gray-600">123-45-67890</td>
+              <td class="px-5 py-4 text-sm text-gray-600">admin@abc.com</td>
+              <td class="px-5 py-4 text-sm text-gray-600">02-1234-5678</td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span></td>
+              <td class="px-5 py-4 text-sm text-gray-500">2026-01-15</td>
+              <td class="px-5 py-4 text-right"><button class="text-gray-400 hover:text-gray-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">XYZ테크놀로지</td>
+              <td class="px-5 py-4 text-sm text-gray-600">234-56-78901</td>
+              <td class="px-5 py-4 text-sm text-gray-600">info@xyz.co.kr</td>
+              <td class="px-5 py-4 text-sm text-gray-600">02-9876-5432</td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span></td>
+              <td class="px-5 py-4 text-sm text-gray-500">2026-02-01</td>
+              <td class="px-5 py-4 text-right"><button class="text-gray-400 hover:text-gray-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">스타트업컴퍼니</td>
+              <td class="px-5 py-4 text-sm text-gray-600">345-67-89012</td>
+              <td class="px-5 py-4 text-sm text-gray-600">hello@startup.io</td>
+              <td class="px-5 py-4 text-sm text-gray-600">010-5555-1234</td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">INACTIVE</span></td>
+              <td class="px-5 py-4 text-sm text-gray-500">2026-02-10</td>
+              <td class="px-5 py-4 text-right"><button class="text-gray-400 hover:text-gray-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">글로벌엔터프라이즈</td>
+              <td class="px-5 py-4 text-sm text-gray-600">456-78-90123</td>
+              <td class="px-5 py-4 text-sm text-gray-600">contact@global.com</td>
+              <td class="px-5 py-4 text-sm text-gray-600">02-3333-4444</td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span></td>
+              <td class="px-5 py-4 text-sm text-gray-500">2026-02-20</td>
+              <td class="px-5 py-4 text-right"><button class="text-gray-400 hover:text-gray-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
+          <span class="text-xs text-gray-500">총 4건</span>
+          <div class="flex items-center gap-1">
+            <button class="px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 rounded-md">1</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== CUSTOMER DETAIL ==================== -->
+<div id="screen-customer-detail" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <!-- Breadcrumb -->
+      <div class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="#" class="hover:text-indigo-600">고객사 관리</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-900 font-medium">ABC주식회사</span>
+      </div>
+
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-4">
+          <h1 class="text-xl font-bold">ABC주식회사</h1>
+          <span class="inline-flex px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition">수정</button>
+          <button class="px-4 py-2 text-sm font-medium text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition">삭제</button>
+        </div>
+      </div>
+
+      <!-- Info Cards -->
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">기본 정보</h3>
+          <dl class="space-y-3">
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">사업자등록번호</dt><dd class="text-sm font-medium">123-45-67890</dd></div>
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">대표 이메일</dt><dd class="text-sm font-medium">admin@abc.com</dd></div>
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">연락처</dt><dd class="text-sm font-medium">02-1234-5678</dd></div>
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">주소</dt><dd class="text-sm font-medium">서울시 강남구 테헤란로 123</dd></div>
+          </dl>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">시스템 정보</h3>
+          <dl class="space-y-3">
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">고객사 ID</dt><dd class="text-sm font-mono text-gray-600">cust_001</dd></div>
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">등록일</dt><dd class="text-sm font-medium">2026-01-15 10:30</dd></div>
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">등록자</dt><dd class="text-sm font-medium">김관리자</dd></div>
+            <div class="flex"><dt class="w-32 text-sm text-gray-500">설명</dt><dd class="text-sm text-gray-600">주요 고객사 - 연간 계약</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Contacts -->
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold">담당자 목록</h3>
+          <button class="text-xs text-indigo-600 font-medium hover:text-indigo-700">+ 담당자 추가</button>
+        </div>
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-100">
+              <th class="px-5 py-2.5 text-left text-xs font-semibold text-gray-500">담당자명</th>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold text-gray-500">직급</th>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold text-gray-500">이메일</th>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold text-gray-500">연락처</th>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold text-gray-500">부서</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            <tr class="hover:bg-gray-50">
+              <td class="px-5 py-3 text-sm font-medium">김영희</td>
+              <td class="px-5 py-3 text-sm text-gray-600">팀장</td>
+              <td class="px-5 py-3 text-sm text-gray-600">kim@abc.com</td>
+              <td class="px-5 py-3 text-sm text-gray-600">010-1234-5678</td>
+              <td class="px-5 py-3 text-sm text-gray-600">IT팀</td>
+            </tr>
+            <tr class="hover:bg-gray-50">
+              <td class="px-5 py-3 text-sm font-medium">이철수</td>
+              <td class="px-5 py-3 text-sm text-gray-600">과장</td>
+              <td class="px-5 py-3 text-sm text-gray-600">lee@abc.com</td>
+              <td class="px-5 py-3 text-sm text-gray-600">010-2345-6789</td>
+              <td class="px-5 py-3 text-sm text-gray-600">영업팀</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== CUSTOMER FORM ==================== -->
+<div id="screen-customer-form" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="#" class="hover:text-indigo-600">고객사 관리</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-900 font-medium">신규 등록</span>
+      </div>
+
+      <div class="max-w-2xl">
+        <h1 class="text-xl font-bold mb-6">고객사 등록</h1>
+        <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">고객사명 <span class="text-red-500">*</span></label>
+            <input type="text" placeholder="예: ABC주식회사" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">사업자등록번호 <span class="text-red-500">*</span></label>
+            <input type="text" placeholder="예: 123-45-67890" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <p class="text-xs text-gray-400 mt-1">형식: xxx-xx-xxxxx</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">대표 이메일 <span class="text-red-500">*</span></label>
+              <input type="email" placeholder="admin@company.com" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">연락처 <span class="text-red-500">*</span></label>
+              <input type="text" placeholder="02-1234-5678" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">주소</label>
+            <input type="text" placeholder="사업장 주소 (선택)" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">설명</label>
+            <textarea rows="3" placeholder="고객사에 대한 메모 (선택)" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"></textarea>
+          </div>
+          <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+            <button class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">등록</button>
+            <button class="px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition">취소</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== CONTACTS ==================== -->
+<div id="screen-contacts" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-xl font-bold">담당자 관리</h1>
+          <p class="text-sm text-gray-500 mt-0.5">고객사 담당자를 조회하고 관리합니다.</p>
+        </div>
+        <button class="px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          담당자 등록
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">담당자명</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">직급</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">이메일</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">부서</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">소속 고객사</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">상태</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">김영희</td>
+              <td class="px-5 py-4 text-sm text-gray-600">팀장</td>
+              <td class="px-5 py-4 text-sm text-gray-600">kim@abc.com</td>
+              <td class="px-5 py-4 text-sm text-gray-600">IT팀</td>
+              <td class="px-5 py-4">
+                <div class="flex gap-1">
+                  <span class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">ABC주식회사</span>
+                  <span class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">XYZ테크놀로지</span>
+                </div>
+              </td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span></td>
+            </tr>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">이철수</td>
+              <td class="px-5 py-4 text-sm text-gray-600">과장</td>
+              <td class="px-5 py-4 text-sm text-gray-600">lee@abc.com</td>
+              <td class="px-5 py-4 text-sm text-gray-600">영업팀</td>
+              <td class="px-5 py-4">
+                <span class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">ABC주식회사</span>
+              </td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span></td>
+            </tr>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-4 text-sm font-medium">박민정</td>
+              <td class="px-5 py-4 text-sm text-gray-600">사원</td>
+              <td class="px-5 py-4 text-sm text-gray-600">park@startup.io</td>
+              <td class="px-5 py-4 text-sm text-gray-600">기술팀</td>
+              <td class="px-5 py-4">
+                <span class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">스타트업컴퍼니</span>
+              </td>
+              <td class="px-5 py-4"><span class="inline-flex px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">ACTIVE</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

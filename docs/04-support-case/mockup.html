@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 - Support Case</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }</script>
+<style>
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .tab-btn.active { background-color: rgb(79 70 229); color: white; }
+</style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 antialiased">
+
+<div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-2">
+  <span class="text-sm font-semibold text-gray-500 mr-4">04 화면 목업</span>
+  <button onclick="showScreen('cases')" class="tab-btn active px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">Case 목록</button>
+  <button onclick="showScreen('case-detail')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">Case 상세</button>
+  <button onclick="showScreen('case-create')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">Case 등록</button>
+  <button onclick="showScreen('case-admin')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">관리자 뷰</button>
+</div>
+
+<!-- ==================== CASE LIST ==================== -->
+<div id="screen-cases" class="screen active pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0 p-5">
+      <div class="flex items-center gap-2.5 mb-8">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div>
+        <span class="font-bold text-sm">MSP Portal</span>
+      </div>
+      <nav class="space-y-1">
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1"/></svg>
+          빌링
+        </a>
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Support Case
+        </a>
+      </nav>
+      <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-xs font-bold text-indigo-700">A</div>
+          <div><p class="text-xs font-semibold">ABC주식회사</p><p class="text-xs text-gray-400">CUSTOMER</p></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-xl font-bold">Support Case</h1>
+          <p class="text-sm text-gray-500 mt-0.5">기술 지원 요청을 관리합니다.</p>
+        </div>
+        <button class="px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          새 Case 등록
+        </button>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="flex gap-2 mb-5">
+        <button class="px-4 py-2 text-sm font-medium bg-white border border-gray-200 rounded-lg text-gray-900">전체 <span class="text-xs text-gray-400 ml-1">15</span></button>
+        <button class="px-4 py-2 text-sm font-medium bg-amber-50 border border-amber-200 rounded-lg text-amber-700">지원 대기 <span class="text-xs ml-1">5</span></button>
+        <button class="px-4 py-2 text-sm font-medium bg-blue-50 border border-blue-200 rounded-lg text-blue-700">고객 대기 <span class="text-xs ml-1">3</span></button>
+        <button class="px-4 py-2 text-sm font-medium bg-gray-50 border border-gray-200 rounded-lg text-gray-500">종료 <span class="text-xs ml-1">7</span></button>
+      </div>
+
+      <!-- Case Cards -->
+      <div class="space-y-3">
+        <!-- Case 1 - HIGH -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 hover:border-indigo-200 transition cursor-pointer">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-mono text-gray-400">CSE-2026-00001</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-red-50 text-red-700 rounded-full">HIGH</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">지원 대기</span>
+              </div>
+              <h3 class="text-sm font-semibold mb-1">Amazon S3 성능 문제</h3>
+              <p class="text-xs text-gray-500">Amazon S3에서 파일 업로드 시 매우 느린 속도 문제 발생</p>
+              <div class="flex items-center gap-4 mt-3">
+                <span class="text-xs text-gray-400 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                  답변 3
+                </span>
+                <span class="text-xs text-gray-400 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                  파일 1
+                </span>
+                <span class="text-xs text-gray-400">prod-main-service</span>
+                <span class="text-xs text-gray-400">기술 지원</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0 ml-4">
+              <p class="text-xs text-gray-400">2026-02-20</p>
+              <p class="text-xs text-gray-400 mt-1">마지막 답변: 관리자</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case 2 - CRITICAL -->
+        <div class="bg-white rounded-xl border-2 border-red-200 p-5 hover:border-red-300 transition cursor-pointer">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-mono text-gray-400">CSE-2026-00005</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-bold bg-red-100 text-red-800 rounded-full animate-pulse">CRITICAL</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 rounded-full">고객 대기</span>
+              </div>
+              <h3 class="text-sm font-semibold mb-1">RDS 데이터베이스 연결 불가 (긴급)</h3>
+              <p class="text-xs text-gray-500">프로덕션 RDS 인스턴스에 연결이 되지 않아 서비스 장애 발생</p>
+              <div class="flex items-center gap-4 mt-3">
+                <span class="text-xs text-gray-400 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                  답변 7
+                </span>
+                <span class="text-xs text-gray-400">prod-main-service</span>
+                <span class="text-xs text-red-500 font-medium flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  응답 예정: 14:00
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0 ml-4">
+              <p class="text-xs text-gray-400">2026-02-21</p>
+              <div class="mt-2 flex items-center gap-1.5">
+                <div class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center text-[9px] font-bold text-indigo-700">김</div>
+                <span class="text-xs text-gray-500">김관리자</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case 3 - CLOSED -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-300 transition cursor-pointer opacity-70">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-mono text-gray-400">CSE-2026-00003</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-full">LOW</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-full">종료</span>
+                <span class="inline-flex px-2 py-0.5 text-xs text-emerald-600 rounded">해결됨</span>
+              </div>
+              <h3 class="text-sm font-semibold mb-1 text-gray-500">비용 청구 관련 문의</h3>
+              <p class="text-xs text-gray-400">2월 청구서의 MSP 비용 항목에 대한 문의</p>
+            </div>
+            <div class="text-right shrink-0 ml-4">
+              <p class="text-xs text-gray-400">2026-02-18</p>
+              <p class="text-xs text-gray-400 mt-1">종료: 02-19</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== CASE DETAIL ==================== -->
+<div id="screen-case-detail" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center gap-2 text-sm text-gray-500 mb-4">
+        <a href="#" class="hover:text-indigo-600">Support Case</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-900 font-medium">CSE-2026-00001</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-6">
+        <!-- Main Thread -->
+        <div class="col-span-2 space-y-4">
+          <!-- Title -->
+          <div class="bg-white rounded-xl border border-gray-200 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-red-50 text-red-700 rounded-full">HIGH</span>
+              <span class="inline-flex px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">지원 대기</span>
+            </div>
+            <h1 class="text-lg font-bold mb-2">Amazon S3 성능 문제</h1>
+            <p class="text-sm text-gray-600 leading-relaxed">Amazon S3에서 파일 업로드 시 매우 느린 속도 문제가 발생하고 있습니다. 대략 100MB 파일 업로드에 5분 이상 소요됩니다. 정상적인 경우 30초 이내였습니다.</p>
+            <div class="mt-4 flex items-center gap-3">
+              <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-100">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                error_log.pdf <span class="text-gray-400">(1KB)</span>
+              </a>
+            </div>
+            <p class="text-xs text-gray-400 mt-4">등록: ABC주식회사 | 2026-02-20 10:00</p>
+          </div>
+
+          <!-- Thread 1 - Admin -->
+          <div class="bg-indigo-50/50 rounded-xl border border-indigo-100 p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 bg-indigo-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white">김</div>
+              <div>
+                <span class="text-sm font-semibold">김관리자</span>
+                <span class="text-xs text-indigo-600 ml-1">관리자</span>
+              </div>
+              <span class="text-xs text-gray-400 ml-auto">2026-02-21 10:30</span>
+            </div>
+            <p class="text-sm text-gray-700 leading-relaxed">안녕하세요. 해당 문제를 확인했습니다. S3 버킷의 리전과 클라이언트 위치를 확인해주시겠어요? 또한 네트워크 대역폭 테스트 결과도 부탁드립니다.</p>
+            <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-50 mt-3">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+              analysis.pdf <span class="text-gray-400">(2KB)</span>
+            </a>
+          </div>
+
+          <!-- Thread 2 - Customer -->
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 bg-gray-200 rounded-full flex items-center justify-center text-[10px] font-bold text-gray-600">A</div>
+              <div>
+                <span class="text-sm font-semibold">ABC주식회사</span>
+                <span class="text-xs text-gray-500 ml-1">고객</span>
+              </div>
+              <span class="text-xs text-gray-400 ml-auto">2026-02-21 11:00</span>
+            </div>
+            <p class="text-sm text-gray-700 leading-relaxed">감사합니다. 확인해보겠습니다. 리전은 ap-northeast-2이고, 클라이언트도 동일 리전에 위치합니다.</p>
+          </div>
+
+          <!-- Thread 3 - Admin -->
+          <div class="bg-indigo-50/50 rounded-xl border border-indigo-100 p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 bg-indigo-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white">김</div>
+              <div>
+                <span class="text-sm font-semibold">김관리자</span>
+                <span class="text-xs text-indigo-600 ml-1">관리자</span>
+              </div>
+              <span class="text-xs text-gray-400 ml-auto">2026-02-21 14:30</span>
+            </div>
+            <p class="text-sm text-gray-700 leading-relaxed">설정을 다음과 같이 변경하시면 해결될 것으로 예상됩니다. S3 Transfer Acceleration을 활성화하고, 멀티파트 업로드 청크 사이즈를 64MB로 조정해 보세요.</p>
+          </div>
+
+          <!-- Reply Box -->
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <textarea rows="3" placeholder="답변을 작성하세요..." class="w-full px-4 py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none mb-3"></textarea>
+            <div class="flex items-center justify-between">
+              <button class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                파일 첨부 (최대 5개, 각 10MB)
+              </button>
+              <button class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">답변 등록</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+            <h3 class="text-xs font-semibold text-gray-400 uppercase">Case 정보</h3>
+            <div><p class="text-xs text-gray-400">Case ID</p><p class="text-sm font-mono">CSE-2026-00001</p></div>
+            <div><p class="text-xs text-gray-400">서비스 카테고리</p><p class="text-sm">기술 지원</p></div>
+            <div><p class="text-xs text-gray-400">AWS 계정</p><p class="text-sm">prod-main-service</p><p class="text-xs text-gray-400 font-mono">123456789012</p></div>
+            <div><p class="text-xs text-gray-400">MSP 등급</p><p class="text-sm">플래티늄 등급</p></div>
+            <div><p class="text-xs text-gray-400">담당자</p>
+              <div class="flex items-center gap-2 mt-1">
+                <div class="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center text-[9px] font-bold text-indigo-700">김</div>
+                <span class="text-sm">김관리자</span>
+              </div>
+            </div>
+            <div><p class="text-xs text-gray-400">예상 응답 시간</p><p class="text-sm font-medium text-amber-600">2026-02-21 15:00 (30분 후)</p></div>
+          </div>
+
+          <div class="flex gap-2">
+            <button class="flex-1 px-3 py-2 text-sm font-medium bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Case 닫기</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== CASE CREATE ==================== -->
+<div id="screen-case-create" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="#" class="hover:text-indigo-600">Support Case</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-900 font-medium">새 Case 등록</span>
+      </div>
+
+      <div class="max-w-2xl">
+        <h1 class="text-xl font-bold mb-6">새 Support Case 등록</h1>
+        <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">제목 <span class="text-red-500">*</span></label>
+            <input type="text" placeholder="문제를 간단히 설명해주세요" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">설명 <span class="text-red-500">*</span></label>
+            <textarea rows="5" placeholder="문제의 상세 내용, 재현 방법, 영향 범위 등을 작성해주세요" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">서비스 카테고리 <span class="text-red-500">*</span></label>
+              <select class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">선택하세요</option>
+                <option>기술 지원</option>
+                <option>장애 대응</option>
+                <option>비용 문의</option>
+                <option>컨설팅 요청</option>
+              </select>
+              <p class="text-xs text-gray-400 mt-1">플래티늄 등급 서비스 항목</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">대상 AWS 계정 <span class="text-red-500">*</span></label>
+              <select class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">선택하세요</option>
+                <option>prod-main-service (123456789012)</option>
+                <option>prod-analytics (123456789014)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">중요도 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-4 gap-2">
+              <label class="flex items-center justify-center px-3 py-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-gray-300 transition text-center">
+                <input type="radio" name="priority" class="sr-only">
+                <div><p class="text-sm font-medium">LOW</p><p class="text-[10px] text-gray-400 mt-0.5">일반 문의</p></div>
+              </label>
+              <label class="flex items-center justify-center px-3 py-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-gray-300 transition text-center">
+                <input type="radio" name="priority" class="sr-only">
+                <div><p class="text-sm font-medium">MEDIUM</p><p class="text-[10px] text-gray-400 mt-0.5">업무 지장</p></div>
+              </label>
+              <label class="flex items-center justify-center px-3 py-3 border-2 border-amber-300 bg-amber-50 rounded-lg cursor-pointer transition text-center">
+                <input type="radio" name="priority" class="sr-only" checked>
+                <div><p class="text-sm font-bold text-amber-700">HIGH</p><p class="text-[10px] text-amber-600 mt-0.5">서비스 영향</p></div>
+              </label>
+              <label class="flex items-center justify-center px-3 py-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-300 transition text-center">
+                <input type="radio" name="priority" class="sr-only">
+                <div><p class="text-sm font-medium text-red-700">CRITICAL</p><p class="text-[10px] text-red-500 mt-0.5">서비스 중단</p></div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">파일 첨부</label>
+            <div class="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center hover:border-indigo-300 transition cursor-pointer">
+              <svg class="w-8 h-8 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              <p class="text-sm text-gray-500">클릭하거나 파일을 드래그하세요</p>
+              <p class="text-xs text-gray-400 mt-1">최대 5개, 각 10MB (PDF, JPG, PNG, ZIP, DOC)</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+            <button class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">등록</button>
+            <button class="px-5 py-2.5 text-sm font-medium text-gray-600">취소</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== ADMIN VIEW ==================== -->
+<div id="screen-case-admin" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0 p-5">
+      <div class="flex items-center gap-2.5 mb-8">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div>
+        <span class="font-bold text-sm">MSP Portal</span>
+      </div>
+      <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-xs font-bold text-indigo-700">김</div>
+          <div><p class="text-xs font-semibold">김관리자</p><p class="text-xs text-gray-400">ADMIN</p></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="ml-60 flex-1 p-8">
+      <h1 class="text-xl font-bold mb-6">할당된 Support Case</h1>
+
+      <!-- Admin Dashboard -->
+      <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">할당된 Case</p><p class="text-2xl font-bold mt-1">8</p>
+        </div>
+        <div class="bg-amber-50 rounded-xl border border-amber-200 p-4">
+          <p class="text-xs text-amber-600">지원 대기</p><p class="text-2xl font-bold mt-1 text-amber-700">3</p>
+        </div>
+        <div class="bg-red-50 rounded-xl border border-red-200 p-4">
+          <p class="text-xs text-red-600">응답 시간 임박</p><p class="text-2xl font-bold mt-1 text-red-700">1</p>
+        </div>
+        <div class="bg-blue-50 rounded-xl border border-blue-200 p-4">
+          <p class="text-xs text-blue-600">고객 대기</p><p class="text-2xl font-bold mt-1 text-blue-700">4</p>
+        </div>
+      </div>
+
+      <!-- Case Table -->
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">Case ID</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">고객사</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">제목</th>
+              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500">중요도</th>
+              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500">상태</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">예상 응답</th>
+              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500">담당자</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr class="hover:bg-red-50/30 cursor-pointer bg-red-50/20">
+              <td class="px-5 py-3.5 text-xs font-mono text-indigo-600">CSE-2026-00005</td>
+              <td class="px-5 py-3.5 text-sm">ABC주식회사</td>
+              <td class="px-5 py-3.5 text-sm font-medium">RDS 데이터베이스 연결 불가</td>
+              <td class="px-5 py-3.5 text-center"><span class="px-2 py-0.5 text-xs font-bold bg-red-100 text-red-800 rounded-full">CRITICAL</span></td>
+              <td class="px-5 py-3.5 text-center"><span class="px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 rounded-full">고객 대기</span></td>
+              <td class="px-5 py-3.5 text-xs text-red-600 font-medium">14:00 (30분 후!)</td>
+              <td class="px-5 py-3.5 text-center">
+                <select class="text-xs border border-gray-200 rounded px-2 py-1 bg-white">
+                  <option selected>김관리자</option>
+                  <option>박관리자</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3.5 text-xs font-mono text-indigo-600">CSE-2026-00001</td>
+              <td class="px-5 py-3.5 text-sm">ABC주식회사</td>
+              <td class="px-5 py-3.5 text-sm font-medium">Amazon S3 성능 문제</td>
+              <td class="px-5 py-3.5 text-center"><span class="px-2 py-0.5 text-xs font-medium bg-red-50 text-red-700 rounded-full">HIGH</span></td>
+              <td class="px-5 py-3.5 text-center"><span class="px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">지원 대기</span></td>
+              <td class="px-5 py-3.5 text-xs text-gray-500">15:00</td>
+              <td class="px-5 py-3.5 text-center">
+                <select class="text-xs border border-gray-200 rounded px-2 py-1 bg-white">
+                  <option selected>김관리자</option>
+                  <option>박관리자</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3.5 text-xs font-mono text-indigo-600">CSE-2026-00007</td>
+              <td class="px-5 py-3.5 text-sm">XYZ테크놀로지</td>
+              <td class="px-5 py-3.5 text-sm font-medium">CloudWatch 알림 설정 문의</td>
+              <td class="px-5 py-3.5 text-center"><span class="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">LOW</span></td>
+              <td class="px-5 py-3.5 text-center"><span class="px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">지원 대기</span></td>
+              <td class="px-5 py-3.5 text-xs text-gray-500">내일 10:00</td>
+              <td class="px-5 py-3.5 text-center">
+                <select class="text-xs border border-gray-200 rounded px-2 py-1 bg-white">
+                  <option selected>김관리자</option>
+                  <option>박관리자</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

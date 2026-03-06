@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum ContactStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  SUPPORT
+}
+
+enum AdminStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum UserType {
+  CUSTOMER
+  ADMIN
+}
+
+// ─── Customer ────────────────────────────────────────────
+
+model Customer {
+  id             String         @id @default(uuid()) @map("customer_id")
+  customerName   String         @unique @map("customer_name")
+  businessNumber String         @unique @map("business_number")
+  email          String         @unique
+  phone          String
+  address        String?
+  description    String?
+  status         CustomerStatus @default(ACTIVE)
+  googleId       String?        @unique @map("google_id")
+  googleEmail    String?        @map("google_email")
+  googleConnectedAt DateTime?   @map("google_connected_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  createdBy      String         @map("created_by")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  updatedBy      String?        @map("updated_by")
+  deletedAt      DateTime?      @map("deleted_at")
+
+  customerContacts CustomerContact[]
+
+  @@map("customers")
+}
+
+// ─── Contact ─────────────────────────────────────────────
+
+model Contact {
+  id           String        @id @default(uuid()) @map("contact_id")
+  contactName  String        @map("contact_name")
+  position     String
+  email        String        @unique
+  phone        String
+  department   String?
+  description  String?
+  status       ContactStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  createdBy    String        @map("created_by")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  updatedBy    String?       @map("updated_by")
+  deletedAt    DateTime?     @map("deleted_at")
+
+  customerContacts CustomerContact[]
+
+  @@map("contacts")
+}
+
+// ─── CustomerContact (N:N) ───────────────────────────────
+
+model CustomerContact {
+  id           String    @id @default(uuid()) @map("customer_contact_id")
+  customerId   String    @map("customer_id")
+  contactId    String    @map("contact_id")
+  assignedAt   DateTime  @default(now()) @map("assigned_at")
+  assignedBy   String    @map("assigned_by")
+  unassignedAt DateTime? @map("unassigned_at")
+  unassignedBy String?   @map("unassigned_by")
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  contact  Contact  @relation(fields: [contactId], references: [id])
+
+  @@unique([customerId, contactId])
+  @@map("customer_contacts")
+}
+
+// ─── AdminUser ───────────────────────────────────────────
+
+model AdminUser {
+  id                String      @id @default(uuid()) @map("admin_id")
+  adminName         String      @map("admin_name")
+  email             String      @unique
+  googleId          String?     @unique @map("google_id")
+  googleEmail       String?     @map("google_email")
+  googleConnectedAt DateTime?   @map("google_connected_at")
+  role              AdminRole   @default(ADMIN)
+  status            AdminStatus @default(ACTIVE)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  createdBy         String      @map("created_by")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  updatedBy         String?     @map("updated_by")
+
+  @@map("admin_users")
+}
+
+// ─── RefreshToken ────────────────────────────────────────
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @map("token_id")
+  userId     String    @map("user_id")
+  userType   UserType  @map("user_type")
+  token      String
+  expiresAt  DateTime  @map("expires_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  @@map("refresh_tokens")
+}
+
+// ─── GoogleOAuthSession ──────────────────────────────────
+
+model GoogleOAuthSession {
+  id        String   @id @default(uuid()) @map("session_id")
+  state     String   @unique
+  userType  UserType @map("user_type")
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+
+  @@map("google_oauth_sessions")
+}

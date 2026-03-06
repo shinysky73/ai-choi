@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 - 빌링 대시보드</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }</script>
+<style>
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .tab-btn.active { background-color: rgb(79 70 229); color: white; }
+  .bar { display: inline-block; border-radius: 4px 4px 0 0; }
+</style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 antialiased">
+
+<div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-2">
+  <span class="text-sm font-semibold text-gray-500 mr-4">03 화면 목업</span>
+  <button onclick="showScreen('dashboard')" class="tab-btn active px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">대시보드</button>
+  <button onclick="showScreen('detail')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">상세 조회</button>
+  <button onclick="showScreen('comparison')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">비교 분석</button>
+  <button onclick="showScreen('history')" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md bg-gray-100 text-gray-600 transition">조회 이력</button>
+</div>
+
+<!-- ==================== BILLING DASHBOARD ==================== -->
+<div id="screen-dashboard" class="screen active pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0 p-5">
+      <div class="flex items-center gap-2.5 mb-8">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div>
+        <span class="font-bold text-sm">MSP Portal</span>
+      </div>
+      <nav class="space-y-1">
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          빌링
+        </a>
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg ml-6">비용 조회</a>
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg ml-6">비교 분석</a>
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg ml-6">조회 이력</a>
+      </nav>
+      <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-xs font-bold text-indigo-700">A</div>
+          <div><p class="text-xs font-semibold">ABC주식회사</p><p class="text-xs text-gray-400">CUSTOMER</p></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <h1 class="text-xl font-bold">비용 조회</h1>
+        <button class="px-4 py-2 bg-white border border-gray-200 text-sm font-medium rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          CSV 다운로드
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <div class="grid grid-cols-5 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">시작일</label>
+            <input type="date" value="2026-02-01" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">종료일</label>
+            <input type="date" value="2026-02-28" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">집계 단위</label>
+            <select class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option>프로젝트별</option>
+              <option>총액</option>
+              <option>서비스별</option>
+              <option>SKU별</option>
+              <option>Tag별</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">AWS 계정</label>
+            <select class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option>전체</option>
+              <option>prod-main-service</option>
+              <option>prod-analytics</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button class="w-full px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">조회</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <p class="text-xs text-gray-500 font-medium">AWS 사용 비용</p>
+          <p class="text-2xl font-bold mt-1">$10,000<span class="text-sm font-normal text-gray-400">.00</span></p>
+          <p class="text-xs text-emerald-600 mt-1 flex items-center gap-1">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+            +12.3% 전월 대비
+          </p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <p class="text-xs text-gray-500 font-medium">할당 비용 (분배율 적용)</p>
+          <p class="text-2xl font-bold mt-1">$5,000<span class="text-sm font-normal text-gray-400">.00</span></p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <p class="text-xs text-gray-500 font-medium">MSP 비용</p>
+          <p class="text-2xl font-bold mt-1">$750<span class="text-sm font-normal text-gray-400">.00</span></p>
+          <p class="text-xs text-gray-400 mt-1">플래티늄 등급 (15%)</p>
+        </div>
+        <div class="bg-indigo-600 rounded-xl p-5 text-white">
+          <p class="text-xs font-medium opacity-80">총 청구 비용</p>
+          <p class="text-2xl font-bold mt-1">$5,750<span class="text-sm font-normal opacity-70">.00</span></p>
+          <p class="text-xs opacity-70 mt-1">할당 비용 + MSP 비용</p>
+        </div>
+      </div>
+
+      <!-- Chart Area (placeholder) -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <h3 class="text-sm font-semibold mb-4">일별 비용 추이</h3>
+        <div class="h-48 flex items-end gap-1 px-4">
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 60%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 30%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/01</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 75%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 38%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/05</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 50%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 25%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/10</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 90%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 45%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/15</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 70%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 35%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/20</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 85%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 42%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/25</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <div class="bar w-full bg-indigo-200" style="height: 65%"></div>
+            <div class="bar w-full bg-indigo-500" style="height: 32%"></div>
+            <span class="text-[10px] text-gray-400 mt-1">02/28</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 mt-3 px-4">
+          <span class="flex items-center gap-1.5 text-xs text-gray-500"><span class="w-3 h-3 bg-indigo-200 rounded-sm inline-block"></span>AWS 비용</span>
+          <span class="flex items-center gap-1.5 text-xs text-gray-500"><span class="w-3 h-3 bg-indigo-500 rounded-sm inline-block"></span>할당 비용</span>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold">비용 상세 데이터</h3>
+          <span class="text-xs text-gray-400">총 45건</span>
+        </div>
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">날짜</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">AWS 계정</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">서비스</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">SKU</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">사용량</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">사용 비용</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">분배율</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">할당 비용</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3.5 text-sm text-gray-600">2026-02-01</td>
+              <td class="px-5 py-3.5 text-sm">prod-main-service</td>
+              <td class="px-5 py-3.5"><span class="px-2 py-0.5 text-xs bg-orange-50 text-orange-700 rounded">Amazon EC2</span></td>
+              <td class="px-5 py-3.5 text-xs text-gray-500 font-mono">BoxUsage:c5.xlarge</td>
+              <td class="px-5 py-3.5 text-sm text-right">720 hrs</td>
+              <td class="px-5 py-3.5 text-sm text-right font-medium">$3,960.00</td>
+              <td class="px-5 py-3.5 text-sm text-right text-gray-500">50%</td>
+              <td class="px-5 py-3.5 text-sm text-right font-semibold text-indigo-600">$1,980.00</td>
+            </tr>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3.5 text-sm text-gray-600">2026-02-01</td>
+              <td class="px-5 py-3.5 text-sm">prod-main-service</td>
+              <td class="px-5 py-3.5"><span class="px-2 py-0.5 text-xs bg-green-50 text-green-700 rounded">Amazon S3</span></td>
+              <td class="px-5 py-3.5 text-xs text-gray-500 font-mono">TimedStorage-ByteHrs</td>
+              <td class="px-5 py-3.5 text-sm text-right">100 GiB</td>
+              <td class="px-5 py-3.5 text-sm text-right font-medium">$2.00</td>
+              <td class="px-5 py-3.5 text-sm text-right text-gray-500">50%</td>
+              <td class="px-5 py-3.5 text-sm text-right font-semibold text-indigo-600">$1.00</td>
+            </tr>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3.5 text-sm text-gray-600">2026-02-01</td>
+              <td class="px-5 py-3.5 text-sm">prod-main-service</td>
+              <td class="px-5 py-3.5"><span class="px-2 py-0.5 text-xs bg-blue-50 text-blue-700 rounded">Amazon RDS</span></td>
+              <td class="px-5 py-3.5 text-xs text-gray-500 font-mono">InstanceUsage:db.r5.large</td>
+              <td class="px-5 py-3.5 text-sm text-right">720 hrs</td>
+              <td class="px-5 py-3.5 text-sm text-right font-medium">$1,200.00</td>
+              <td class="px-5 py-3.5 text-sm text-right text-gray-500">50%</td>
+              <td class="px-5 py-3.5 text-sm text-right font-semibold text-indigo-600">$600.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== DETAIL ==================== -->
+<div id="screen-detail" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <div class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="#" class="hover:text-indigo-600">비용 조회</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-900 font-medium">Amazon EC2 상세</span>
+      </div>
+
+      <h1 class="text-xl font-bold mb-1">Amazon EC2 — BoxUsage:c5.xlarge</h1>
+      <p class="text-sm text-gray-500 mb-6">prod-main-service (123456789012) | 2026-02-01 ~ 2026-02-28</p>
+
+      <!-- Summary -->
+      <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">총 사용량</p><p class="text-lg font-bold mt-1">720 hrs</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">총 사용 비용</p><p class="text-lg font-bold mt-1">$3,960.00</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">분배율</p><p class="text-lg font-bold mt-1">50%</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">총 할당 비용</p><p class="text-lg font-bold mt-1 text-indigo-600">$1,980.00</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-6">
+        <!-- Daily Breakdown -->
+        <div class="col-span-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-sm font-semibold">일별 사용량</h3>
+          </div>
+          <div class="p-5">
+            <div class="h-40 flex items-end gap-0.5">
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 60%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 60%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 55%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 55%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 90%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 90%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 90%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 50%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 50%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-400 rounded-t" style="height: 85%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 60%"></div>
+              <div class="flex-1 bg-indigo-300 rounded-t" style="height: 60%"></div>
+            </div>
+            <div class="flex justify-between mt-2">
+              <span class="text-[10px] text-gray-400">02/01</span>
+              <span class="text-[10px] text-gray-400">02/14</span>
+              <span class="text-[10px] text-gray-400">02/28</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tag Breakdown -->
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-sm font-semibold">Tag별 비용 비중</h3>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-medium">environment:prod</span>
+                <span class="text-sm font-semibold">83.3%</span>
+              </div>
+              <div class="w-full h-2 bg-gray-100 rounded-full"><div class="h-full bg-indigo-500 rounded-full" style="width: 83.3%"></div></div>
+              <p class="text-xs text-gray-400 mt-0.5">$1,650.00</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-medium">environment:dev</span>
+                <span class="text-sm font-semibold">16.7%</span>
+              </div>
+              <div class="w-full h-2 bg-gray-100 rounded-full"><div class="h-full bg-indigo-300 rounded-full" style="width: 16.7%"></div></div>
+              <p class="text-xs text-gray-400 mt-0.5">$330.00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== COMPARISON ==================== -->
+<div id="screen-comparison" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <h1 class="text-xl font-bold mb-6">비용 비교 분석</h1>
+
+      <!-- Summary -->
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">월 평균 비용</p><p class="text-lg font-bold mt-1">$5,635.00</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">최고 비용 월</p><p class="text-lg font-bold mt-1">2026-02 <span class="text-sm text-red-500">$6,670</span></p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+          <p class="text-xs text-gray-500">최저 비용 월</p><p class="text-lg font-bold mt-1">2025-11 <span class="text-sm text-emerald-500">$4,830</span></p>
+        </div>
+      </div>
+
+      <!-- Monthly Comparison Table -->
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <h3 class="text-sm font-semibold">월별 비용 비교 (최근 4개월)</h3>
+        </div>
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">기간</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">AWS 비용</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">MSP 비용</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">총 비용</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">전월 대비</th>
+              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500">추이</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr>
+              <td class="px-5 py-4 text-sm font-medium">2025-11</td>
+              <td class="px-5 py-4 text-sm text-right">$4,200.00</td>
+              <td class="px-5 py-4 text-sm text-right">$630.00</td>
+              <td class="px-5 py-4 text-sm text-right font-semibold">$4,830.00</td>
+              <td class="px-5 py-4 text-sm text-right text-gray-400">—</td>
+              <td class="px-5 py-4 text-center"><div class="inline-block w-16 h-2 bg-indigo-200 rounded-full"><div class="h-full bg-indigo-500 rounded-full" style="width: 72%"></div></div></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-4 text-sm font-medium">2025-12</td>
+              <td class="px-5 py-4 text-sm text-right">$5,100.00</td>
+              <td class="px-5 py-4 text-sm text-right">$765.00</td>
+              <td class="px-5 py-4 text-sm text-right font-semibold">$5,865.00</td>
+              <td class="px-5 py-4 text-sm text-right text-red-500">+21.4%</td>
+              <td class="px-5 py-4 text-center"><div class="inline-block w-16 h-2 bg-indigo-200 rounded-full"><div class="h-full bg-indigo-500 rounded-full" style="width: 88%"></div></div></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-4 text-sm font-medium">2026-01</td>
+              <td class="px-5 py-4 text-sm text-right">$4,500.00</td>
+              <td class="px-5 py-4 text-sm text-right">$675.00</td>
+              <td class="px-5 py-4 text-sm text-right font-semibold">$5,175.00</td>
+              <td class="px-5 py-4 text-sm text-right text-emerald-500">-11.8%</td>
+              <td class="px-5 py-4 text-center"><div class="inline-block w-16 h-2 bg-indigo-200 rounded-full"><div class="h-full bg-indigo-500 rounded-full" style="width: 78%"></div></div></td>
+            </tr>
+            <tr class="bg-indigo-50/30">
+              <td class="px-5 py-4 text-sm font-bold">2026-02</td>
+              <td class="px-5 py-4 text-sm text-right font-medium">$5,800.00</td>
+              <td class="px-5 py-4 text-sm text-right font-medium">$870.00</td>
+              <td class="px-5 py-4 text-sm text-right font-bold text-indigo-600">$6,670.00</td>
+              <td class="px-5 py-4 text-sm text-right text-red-500 font-medium">+28.9%</td>
+              <td class="px-5 py-4 text-center"><div class="inline-block w-16 h-2 bg-indigo-200 rounded-full"><div class="h-full bg-indigo-500 rounded-full" style="width: 100%"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== HISTORY ==================== -->
+<div id="screen-history" class="screen pt-16">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-white border-r border-gray-200 fixed top-14 bottom-0"></aside>
+    <main class="ml-60 flex-1 p-8">
+      <h1 class="text-xl font-bold mb-6">비용 조회 이력</h1>
+
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">조회 시간</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">조회 기간</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">집계 방식</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">총 비용</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">결과 건수</th>
+              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500">액션</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr class="hover:bg-gray-50">
+              <td class="px-5 py-4 text-sm text-gray-600">2026-02-20 15:30</td>
+              <td class="px-5 py-4 text-sm">02-01 ~ 02-28</td>
+              <td class="px-5 py-4"><span class="px-2 py-0.5 text-xs bg-indigo-50 text-indigo-700 rounded">프로젝트별</span></td>
+              <td class="px-5 py-4 text-sm text-right font-medium">$5,750.00</td>
+              <td class="px-5 py-4 text-sm text-right text-gray-500">42건</td>
+              <td class="px-5 py-4 text-center flex justify-center gap-2">
+                <button class="text-xs text-indigo-600 font-medium hover:underline">재조회</button>
+                <button class="text-xs text-gray-500 font-medium hover:underline">CSV</button>
+              </td>
+            </tr>
+            <tr class="hover:bg-gray-50">
+              <td class="px-5 py-4 text-sm text-gray-600">2026-02-15 10:45</td>
+              <td class="px-5 py-4 text-sm">01-01 ~ 01-31</td>
+              <td class="px-5 py-4"><span class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">총액</span></td>
+              <td class="px-5 py-4 text-sm text-right font-medium">$5,175.00</td>
+              <td class="px-5 py-4 text-sm text-right text-gray-500">38건</td>
+              <td class="px-5 py-4 text-center flex justify-center gap-2">
+                <button class="text-xs text-indigo-600 font-medium hover:underline">재조회</button>
+                <button class="text-xs text-gray-500 font-medium hover:underline">CSV</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
